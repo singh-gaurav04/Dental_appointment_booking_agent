@@ -13,8 +13,18 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
-
+    #===========mistral ai credentials===========
     mistral_api_key: str = Field(..., description="Mistral AI API key")
+
+    #===========google calendar credentials===========
+    GOOGLE_CALENDAR_ID: str = Field(..., description="Google Calendar ID")
+    GOOGLE_SERVICE_ACCOUNT_FILE: str
+    TIMEZONE: str = "Asia/Kolkata"
+
+    #===========twilio credentials===========
+    TWILIO_ACCOUNT_SID: str = Field(..., description="Twilio Account SID")
+    TWILIO_AUTH_TOKEN: str = Field(..., description="Twilio Auth Token")
+    TWILIO_PHONE_NUMBER: str = Field(..., description="Twilio Phone Number")
 
 
 #===========cache settings===========
