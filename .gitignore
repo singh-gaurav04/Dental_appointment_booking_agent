@@ -5,6 +5,10 @@ __pycache__/
 .venv/
 venv/
 
+# Credentials (keep only *.example.json templates in git)
+credentials/*
+!credentials/*.example.json
+
 # IDE
 .idea/
 .vscode/

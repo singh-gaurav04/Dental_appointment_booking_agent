@@ -1,17 +1,22 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from src.routes.general_route import general_router
-from src.routes.appointment_route import appointment_router
+
+from src.routes.admin_route import admin_router
+from src.routes.vapi_route import vapi_router
 
 app = FastAPI(
     title="SmileCare Dental AI Receptionist",
-    description="A friendly, professional, and efficient virtual assistant responsible for helping patients schedule dental appointments over the phone.",
+    description=(
+        "Backend for a dental appointment booking voice agent: VAPI webhooks, "
+        "multi-turn conversation state, Google Calendar booking, Twilio SMS, "
+        "Firestore logging, and admin API."
+    ),
     version="1.0.0",
     contact={
         "name": "Gaurav Singh",
         "email": "gaurav26lnct@gmail.com",
         "url": "https://github.com/singh-gaurav04",
-    }
+    },
 )
 
 app.add_middleware(
@@ -22,5 +27,5 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(general_router)
-app.include_router(appointment_router)
+app.include_router(vapi_router)
+app.include_router(admin_router)

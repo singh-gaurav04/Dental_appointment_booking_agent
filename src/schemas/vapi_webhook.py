@@ -1,12 +1,29 @@
-from pydantic import BaseModel
-from typing import Optional, Dict, Any
+from typing import Any, Dict, Optional
 
-#===========vapi webhook schema===========
+from pydantic import BaseModel, Field
+
+
+#===========vapi webhook envelope schema===========
 class VapiWebhook(BaseModel):
-    message_id: str
-    call_id: str
-    session_id: str
-    caller_number: str
-    transcript: str
-    timestamp: str
-    metadata: Optional[Dict[str, Any]] = None
+    message: Dict[str, Any] = Field(
+        ...,
+        description="VAPI server message payload",
+    )
+
+
+#===========vapi tool call result schema===========
+class VapiToolCallResult(BaseModel):
+    name: str
+    toolCallId: str
+    result: str
+
+
+class VapiToolCallResponse(BaseModel):
+    results: list[VapiToolCallResult]
+
+
+#===========vapi assistant request response schema===========
+class VapiAssistantResponse(BaseModel):
+    assistant: Optional[Dict[str, Any]] = None
+    assistantId: Optional[str] = None
+    error: Optional[str] = None

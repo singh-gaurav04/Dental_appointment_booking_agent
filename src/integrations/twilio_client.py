@@ -6,10 +6,16 @@ from src.core.settings import settings
 class TwilioClient:
 
     def __init__(self):
-        self.client = Client(
-            settings.TWILIO_ACCOUNT_SID,
-            settings.TWILIO_AUTH_TOKEN,
-        )
+        self._client = None
+
+    @property
+    def client(self) -> Client:
+        if self._client is None:
+            self._client = Client(
+                settings.TWILIO_ACCOUNT_SID,
+                settings.TWILIO_AUTH_TOKEN,
+            )
+        return self._client
 
     def send_sms(self, to: str, body: str):
         return self.client.messages.create(

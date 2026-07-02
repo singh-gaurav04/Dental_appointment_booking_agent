@@ -1,0 +1,247 @@
+# SmileCare Dental API — Sample test data
+# Base URL: set BASE_URL in .env (e.g. http://127.0.0.1:9090)
+# Session ID used across VAPI tests: vapi-test-call-001
+# Caller number: +917479582590
+# Admin header: X-Admin-API-Key: <your ADMIN_API_KEY from .env>
+#
+# Start server:
+#   uvicorn src.main:app --reload --host 127.0.0.1 --port 9090
+#
+# Or run automated VAPI tests:
+#   python test_vapi.py
+
+# =============================================================================
+# VAPI ROUTES (2 endpoints — same JSON body for /webhook and /simulate/webhook)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. POST /api/v1/vapi/webhook
+#    POST /api/v1/vapi/simulate/webhook
+#    Event: assistant-request (call starts — returns transient assistant)
+# -----------------------------------------------------------------------------
+{
+  "message": {
+    "type": "assistant-request",
+    "call": {
+      "id": "vapi-test-call-001",
+      "customer": { "number": "+917479582593" }
+    }
+  }
+}
+
+# -----------------------------------------------------------------------------
+# 2. tool-calls — Step A: patient name
+# -----------------------------------------------------------------------------
+{
+  "message": {
+    "type": "tool-calls",
+    "call": {
+      "id": "vapi-test-call-001",
+      "customer": { "number": "+917479582590" }
+    },
+    "toolCallList": [
+      {
+        "id": "tc-1",
+        "name": "process_booking_step",
+        "parameters": { "user_message": "My name is John Smith" }
+      }
+    ]
+  }
+}
+
+# -----------------------------------------------------------------------------
+# 3. tool-calls — Step B: service selection
+# -----------------------------------------------------------------------------
+{
+  "message": {
+    "type": "tool-calls",
+    "call": {
+      "id": "vapi-test-call-001",
+      "customer": { "number": "+917479582590" }
+    },
+    "toolCallList": [
+      {
+        "id": "tc-2",
+        "name": "process_booking_step",
+        "parameters": { "user_message": "I need a root canal" }
+      }
+    ]
+  }
+}
+
+# -----------------------------------------------------------------------------
+# 4. tool-calls — Step C: appointment date
+# -----------------------------------------------------------------------------
+{
+  "message": {
+    "type": "tool-calls",
+    "call": {
+      "id": "vapi-test-call-001",
+      "customer": { "number": "+917479582590" }
+    },
+    "toolCallList": [
+      {
+        "id": "tc-3",
+        "name": "process_booking_step",
+        "parameters": { "user_message": "next Monday" }
+      }
+    ]
+  }
+}
+
+# -----------------------------------------------------------------------------
+# 5. tool-calls — Step D: appointment time
+# -----------------------------------------------------------------------------
+{
+  "message": {
+    "type": "tool-calls",
+    "call": {
+      "id": "vapi-test-call-001",
+      "customer": { "number": "+917479582590" }
+    },
+    "toolCallList": [
+      {
+        "id": "tc-4",
+        "name": "process_booking_step",
+        "parameters": { "user_message": "2 pm" }
+      }
+    ]
+  }
+}
+
+# -----------------------------------------------------------------------------
+# 6. tool-calls — Step E: confirmation (triggers Google Calendar + Twilio SMS)
+# -----------------------------------------------------------------------------
+{
+  "message": {
+    "type": "tool-calls",
+    "call": {
+      "id": "vapi-test-call-001",
+      "customer": { "number": "+917479582590" }
+    },
+    "toolCallList": [
+      {
+        "id": "tc-5",
+        "name": "process_booking_step",
+        "parameters": { "user_message": "yes" }
+      }
+    ]
+  }
+}
+
+# -----------------------------------------------------------------------------
+# 7. transcript — logs user speech (no response required)
+# -----------------------------------------------------------------------------
+{
+  "message": {
+    "type": "transcript",
+    "role": "user",
+    "transcriptType": "final",
+    "transcript": "Thank you",
+    "call": {
+      "id": "vapi-test-call-001",
+      "customer": { "number": "+917479582590" }
+    }
+  }
+}
+
+# -----------------------------------------------------------------------------
+# 8. status-update — call status change
+# -----------------------------------------------------------------------------
+{
+  "message": {
+    "type": "status-update",
+    "status": "in-progress",
+    "call": {
+      "id": "vapi-test-call-001",
+      "customer": { "number": "+917479582590" }
+    }
+  }
+}
+
+# -----------------------------------------------------------------------------
+# 9. end-of-call-report — call ended
+# -----------------------------------------------------------------------------
+{
+  "message": {
+    "type": "end-of-call-report",
+    "endedReason": "hangup",
+    "call": {
+      "id": "vapi-test-call-001",
+      "customer": { "number": "+917479582590" }
+    },
+    "artifact": {
+      "transcript": "AI: Welcome to SmileCare. User: Book root canal. AI: Confirmed."
+    }
+  }
+}
+
+# -----------------------------------------------------------------------------
+# 10. conversation-update — optional VAPI event
+# -----------------------------------------------------------------------------
+{
+  "message": {
+    "type": "conversation-update",
+    "call": {
+      "id": "vapi-test-call-001",
+      "customer": { "number": "+917479582590" }
+    },
+    "conversation": [
+      { "role": "assistant", "content": "Welcome to SmileCare Dental." },
+      { "role": "user", "content": "I'd like to book an appointment." }
+    ]
+  }
+}
+
+# =============================================================================
+# ADMIN ROUTES (GET — no body; X-Admin-API-Key header required)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 11. GET /api/v1/admin/bookings
+#     Header: X-Admin-API-Key: your-admin-key
+# -----------------------------------------------------------------------------
+
+# -----------------------------------------------------------------------------
+# 12. GET /api/v1/admin/bookings/{booking_id}
+#     Replace {booking_id} with ID from step 6 response or GET /bookings
+#     Example: GET /api/v1/admin/bookings/a1b2c3d4-e5f6-7890-abcd-ef1234567890
+# -----------------------------------------------------------------------------
+
+# -----------------------------------------------------------------------------
+# 13. GET /api/v1/admin/conversations
+#     Header: X-Admin-API-Key: your-admin-key
+# -----------------------------------------------------------------------------
+
+# -----------------------------------------------------------------------------
+# 14. GET /api/v1/admin/conversations/{session_id}
+#     Example: GET /api/v1/admin/conversations/vapi-test-call-001
+# -----------------------------------------------------------------------------
+
+# =============================================================================
+# CURL EXAMPLES (save one JSON block to payload.json, then run)
+# =============================================================================
+
+# Production webhook:
+# curl -X POST http://127.0.0.1:9090/api/v1/vapi/webhook -H "Content-Type: application/json" -d @payload.json
+
+# Simulate webhook (same body):
+# curl -X POST http://127.0.0.1:9090/api/v1/vapi/simulate/webhook -H "Content-Type: application/json" -d @payload.json
+
+# Admin list bookings:
+# curl http://127.0.0.1:9090/api/v1/admin/bookings -H "X-Admin-API-Key: your-admin-key"
+
+# Admin get session history:
+# curl http://127.0.0.1:9090/api/v1/admin/conversations/vapi-test-call-001 -H "X-Admin-API-Key: your-admin-key"
+
+# =============================================================================
+# RECOMMENDED TEST ORDER
+# =============================================================================
+# 1. assistant-request
+# 2. tool-calls tc-1 through tc-5 (name -> service -> date -> time -> yes)
+# 3. transcript
+# 4. status-update
+# 5. end-of-call-report (optional)
+# 6. GET admin/conversations/vapi-test-call-001
+# 7. GET admin/bookings
+# 8. GET admin/bookings/{booking_id}

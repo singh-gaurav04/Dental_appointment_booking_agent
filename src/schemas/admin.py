@@ -1,14 +1,18 @@
-from pydantic import BaseModel
 from typing import List
-from .conversation import ConversationMessage
+
+from pydantic import BaseModel
+
 from .booking import Booking
+from .conversation import ConversationHistory
+
 
 #===========booking list response schema===========
 class BookingListResponse(BaseModel):
     bookings: List[Booking]
+    total: int
 
-#===========conversation history schema===========
-class ConversationHistory(BaseModel):
-    session_id: str
-    caller_number: str
-    messages: List[ConversationMessage]
+
+#===========conversation history list response schema===========
+class ConversationHistoryListResponse(BaseModel):
+    sessions: List[ConversationHistory]
+    total: int
